@@ -1,6 +1,6 @@
 # NOCTURNE
 
-**Play:** https://abhiramiramadas.github.io/nocturne-mafia-production/
+**Play:** https://nocturne-mafia-production.vercel.app (backup: https://abhiramiramadas.github.io/nocturne-mafia-production/)
 
 A Mafia game for friends. Everyone plays on their own phone, there's no account, and there's no server to pay for.
 
@@ -47,7 +47,7 @@ npm test        # rules tests
 npm run build   # static site in dist/
 ```
 
-Every push to `main` runs the tests and redeploys to GitHub Pages.
+Every push to `main` redeploys on Vercel, and also runs the tests and redeploys the GitHub Pages copy.
 
 The first version (a Socket.IO server + Postgres plan) is in the git history.
 
