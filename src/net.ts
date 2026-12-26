@@ -17,8 +17,9 @@ export const makeCode = () => Array.from({ length: 5 }, () => ALPHA[Math.floor(M
 
 export function playerId(): string {
   try {
-    let id = localStorage.getItem("nocturne-pid");
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem("nocturne-pid", id); }
+    // per tab: survives a reload (so you rejoin as yourself), but two tabs are two players
+    let id = sessionStorage.getItem("nocturne-pid");
+    if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("nocturne-pid", id); }
     return id;
   } catch { return crypto.randomUUID(); }
 }

@@ -26,7 +26,7 @@ There's no backend. The **host's browser is the game server**:
 
 - Phones connect straight to the host's browser with **WebRTC** (peer-to-peer). PeerJS's free public broker only helps them find each other.
 - The host's browser keeps the real game state (`src/game.ts`) and sends each player **only what they're allowed to see**. A citizen's phone never receives anyone else's role.
-- If a player's phone drops, they can reopen the link and rejoin as the same person (a random ID is kept in their browser).
+- If a player's phone drops, they can reload the page and rejoin as the same person (a random ID is kept in that tab).
 - The host has to keep the page open. If the host leaves, the room closes.
 
 Honest limit: since the host's browser holds the state, a host who opens developer tools could peek at roles. Fine for friends. A tournament version would need a real server.
