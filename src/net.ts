@@ -88,14 +88,16 @@ export class GuestSession {
   constructor(pid: string, name: string, code: string, l: Listener) {
     this.peer = new Peer();
     let opened = false;
-    const fail = setTimeout(() => { if (!opened) l.onError("Couldn't find that room. Check the code, and that the host still has the page open."); }, 12000);
+    // WebRTC can take a while (slow networks, background tabs), so be patient before giving up
+    const slow = setTimeout(() => { if (!opened) l.onError("Still connecting…"); }, 8000);
+    const fail = setTimeout(() => { if (!opened) { l.onError("Couldn't reach that room. Check the code, and that the host still has the page open."); this.peer.destroy(); } }, 30000);
     this.peer.on("open", () => {
       this.conn = this.peer.connect(PREFIX + code.trim().toUpperCase(), { reliable: true });
-      this.conn.on("open", () => { opened = true; clearTimeout(fail); this.conn!.send({ t: "hello", pid, name }); });
+      this.conn.on("open", () => { opened = true; clearTimeout(fail); clearTimeout(slow); this.conn!.send({ t: "hello", pid, name }); });
       this.conn.on("data", (d) => { const m = d as Msg; if (m.t === "view") l.onView(m.view); else if (m.t === "error") l.onError(m.error); else if (m.t === "narrate") l.onNarrate(m.text); });
       this.conn.on("close", () => l.onClosed());
     });
-    this.peer.on("error", (e: any) => { if (e?.type === "peer-unavailable") { clearTimeout(fail); l.onError("No room with that code. Check it with the host."); } else l.onError(friendly(e)); });
+    this.peer.on("error", (e: any) => { if (e?.type === "peer-unavailable") { clearTimeout(fail); clearTimeout(slow); l.onError("No room with that code. Check it with the host."); } else l.onError(friendly(e)); });
   }
   act(target: string) { this.conn?.send({ t: "act", target }); }
   close() { this.peer.destroy(); }

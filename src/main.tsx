@@ -37,8 +37,8 @@ function App() {
   const isHost = session.current instanceof HostSession;
 
   const listener = {
-    onView: (v: View) => { setBusy(false); setView(v); },
-    onError: (e: string) => { setBusy(false); setError(e); setTimeout(() => setError(""), 5000); },
+    onView: (v: View) => { setBusy(false); setError(""); setView(v); },
+    onError: (e: string) => { if (!e.startsWith("Still")) setBusy(false); setError(e); setTimeout(() => setError(""), 5000); },
     onNarrate: (t: string) => speak(t),
     onClosed: () => { setError("The host closed the room."); setView(null); session.current = null; },
   };

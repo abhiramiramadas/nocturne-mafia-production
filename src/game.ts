@@ -145,13 +145,13 @@ export function resolveVote(r: Room) {
   const best = Object.entries(tally).sort((a, b) => b[1] - a[1]);
   let msg: string;
   if (!best.length || best[0][0] === "skip" || (best.length > 1 && best[0][1] === best[1][1])) msg = "The town couldn't agree. Nobody leaves today.";
-  else { const v = byId(r, best[0][0])!; v.alive = false; msg = `The town sent ${v.name} away. They were ${article(v.role!)} ${v.role!.toLowerCase()}.`; }
+  else { const v = byId(r, best[0][0])!; v.alive = false; msg = `The town sent ${v.name} away. ${roleReveal(v.role!)}`; }
   r.log.push(`Day ${r.round}: ${msg}`);
   r.message = msg;
   if (!checkWin(r)) { r.round++; toNight(r); r.message = msg + ` Night ${r.round} falls.`; }
 }
 
-const article = (role: Role) => (role === "MAFIA" ? "a" : role === "DOCTOR" || role === "DETECTIVE" ? "the" : "a");
+const roleReveal = (role: Role) => role === "MAFIA" ? "They were mafia." : role === "CITIZEN" ? "They were just a citizen." : `They were the ${role.toLowerCase()}.`;
 
 export function checkWin(r: Room): boolean {
   const a = alive(r), m = a.filter((p) => p.role === "MAFIA").length;
